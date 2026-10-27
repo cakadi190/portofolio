@@ -88,6 +88,9 @@ export default defineConfig({
                   // and reflows the hero copy, shifting the photo (CLS).
                   bunny('Signika', {
                     weights: [400, 500, 600, 700],
+                    // `optional` never swaps the font in after first paint, so
+                    // a late-arriving font cannot shift the hero (CLS).
+                    display: 'optional',
                     preload: [
                       { weight: 400, style: 'normal' },
                       { weight: 500, style: 'normal' },

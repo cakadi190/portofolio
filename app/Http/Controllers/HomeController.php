@@ -111,7 +111,7 @@ class HomeController extends Controller
             'endsAt' => $engagement->ends_at?->format('Y-m-d H:i'),
             'registrationUrl' => $engagement->registration_url,
             'description' => $engagement->description,
-            'poster' => ImageService::thumbnailUrl($engagement->poster),
+            'poster' => ImageService::thumbnailUrl($engagement->poster, 320),
             'isUpcoming' => ! $engagement->hasEnded(),
         ]);
     }

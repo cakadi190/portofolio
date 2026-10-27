@@ -276,23 +276,29 @@ class ImageService
     }
 
     /**
-     * Public URL for card-sized rendering: the thumbnail when one exists on the
-     * public disk, otherwise the original image.
+     * Public URL for card-sized rendering: the variant of the requested width
+     * when one exists on the public disk, then the default thumbnail, and
+     * finally the original image.
      *
      * @param  string|null  $path  Stored image value.
+     * @param  int  $width  Preferred variant width in pixels.
      * @return string|null Public URL, or null when nothing is stored.
      */
-    public static function thumbnailUrl(?string $path): ?string
+    public static function thumbnailUrl(?string $path, int $width = self::THUMBNAIL_WIDTH): ?string
     {
         if (blank($path) || Str::startsWith($path, ['http://', 'https://', '/'])) {
             return self::url($path);
         }
 
-        $thumbnail = self::thumbnailPath($path);
+        foreach (array_unique([$width, self::THUMBNAIL_WIDTH]) as $candidate) {
+            $variant = self::variantPath($path, $candidate);
 
-        return $thumbnail !== $path && self::thumbnailExists($thumbnail)
-            ? self::url($thumbnail)
-            : self::url($path);
+            if ($variant !== $path && self::thumbnailExists($variant)) {
+                return self::url($variant);
+            }
+        }
+
+        return self::url($path);
     }
 
     /**
