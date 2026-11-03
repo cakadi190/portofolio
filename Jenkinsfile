@@ -226,8 +226,8 @@ pipeline {
     ENV_FILE_CRED_ID = 'catatancakadi-env'
     // Port SSH server tujuan (dipakai ssh dan scp lewat -o Port=)
     DEPLOY_SSH_PORT = '22026'
-    // Server tujuan — sama dengan lombacv/vettrak (satu VPS)
-    DEPLOY_HOST = 'root@103.235.72.17'
+    // Server tujuan — sundakelapa (satu VPS dengan aplikasi lain)
+    DEPLOY_HOST = 'root@38.9.47.126'
     // Folder BARU di server, terpisah dari /www/lombacv, sampai cutover
     // manual (lihat header scripts/deploy-bluegreen.sh) dilakukan.
     DEPLOY_PATH = '/www/dk_project/cakadi.web.id'
