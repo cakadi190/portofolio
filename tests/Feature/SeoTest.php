@@ -73,6 +73,16 @@ test('a published post renders article open graph and structured data', function
         ->assertSee('Ringkasan artikel');
 });
 
+test('a published post exposes a breadcrumb trail and article identity in structured data', function () {
+    $post = Post::factory()->create(['title' => 'Belajar Laravel']);
+
+    $this->get(route('blog.show', $post))
+        ->assertOk()
+        ->assertSee('"@type":"BreadcrumbList"', escape: false)
+        ->assertSee('"@id":"'.str_replace('/', '\\/', '').route('blog.show', $post).'#article"', escape: false)
+        ->assertSee('"wordCount":', escape: false);
+});
+
 test('pages without an image fall back to the default 1200x630 open graph image', function () {
     $this->get(route('home'))
         ->assertSee('<meta property="og:image" content="'.url('/images/og-default.png').'">', escape: false)
@@ -286,4 +296,19 @@ test('the homepage announces its LCP photo in an early Link header, other pages 
     app()->forgetScopedInstances();
     $inertia = collect($this->get(route('home'), ['X-Inertia' => 'true', 'X-Inertia-Version' => 'x'])->headers->all('link'))->filter(fn (string $link): bool => str_contains($link, 'as=image'));
     expect($inertia)->toBeEmpty();
+});
+
+test('the blog feed lists published posts only as RSS', function () {
+    $published = Post::factory()->create(['title' => 'Artikel Terbit']);
+    $draft = Post::factory()->create(['title' => 'Artikel Draf', 'is_published' => false]);
+
+    $this->get(route('blog.feed'))
+        ->assertOk()
+        ->assertHeader('Content-Type', 'application/rss+xml; charset=UTF-8')
+        ->assertSee('<rss version="2.0"', escape: false)
+        ->assertSee('Artikel Terbit')
+        ->assertSee(route('blog.show', $published), escape: false)
+        ->assertDontSee('Artikel Draf');
+
+    $this->get(route('blog.index'))->assertSee('application/rss+xml', escape: false);
 });

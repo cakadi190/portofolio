@@ -958,6 +958,26 @@
   }
 }
 
+// Anti-FOUC / anti-CLS: until `enhanceCodeCards` wraps a `pre` in a `.code-card` (hydration is
+// deferred on public pages), paint the same frame — border, header strip and its height — so the
+// block does not jump when the card is built. Keep the header size in sync with `.code-card__header`.
+.wysiwyg-content-wrapper
+  :not(.code-card)
+  > pre:not(.wp-mermaid, [data-code-title-hidden='1']) {
+  padding-top: calc(2.25rem + 1px + 1rem);
+  border: 1px solid var(--neo-border-color);
+  background:
+    linear-gradient(var(--neo-border-color), var(--neo-border-color)) 0
+      calc(2.25rem) / 100% 1px no-repeat,
+    linear-gradient(
+        var(--neo-secondary-bg, var(--neo-tertiary-bg)),
+        var(--neo-secondary-bg, var(--neo-tertiary-bg))
+      )
+      0 0 / 100% 2.25rem no-repeat,
+    var(--neo-tertiary-bg);
+  background-origin: border-box;
+}
+
 // Code block card: VS Code style tab strip with a copy button above the code,
 // an optional line-number gutter and an optional title tab (`--untitled`).
 // Used by the editor node view and the public pages (`enhanceCodeCards`).

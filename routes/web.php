@@ -4,6 +4,7 @@ use App\Http\Controllers\AboutController;
 use App\Http\Controllers\AwardController;
 use App\Http\Controllers\BlogCommentController;
 use App\Http\Controllers\BlogController;
+use App\Http\Controllers\BlogFeedController;
 use App\Http\Controllers\BlogTaxonomyController;
 use App\Http\Controllers\CareerController;
 use App\Http\Controllers\CertificationController;
@@ -47,6 +48,7 @@ Route::name('sitemaps.')->controller(SitemapController::class)->group(function (
     Route::get('sitemap-services.xml', 'services')->name('services');
     Route::get('sitemap.xsl', 'style')->name('style');
 });
+Route::get('feed.xml', BlogFeedController::class)->name('blog.feed');
 Route::get('robots.txt', [SitemapController::class, 'robots'])->name('robots');
 
 Route::get('resume', [ResumeController::class, 'show'])->name('resume.show');

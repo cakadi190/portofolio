@@ -131,6 +131,14 @@
                 $entries[] = 'resources/js/pages/app/index.svelte';
             } elseif (request()->routeIs('admin.posts.create', 'admin.posts.edit')) {
                 $entries[] = 'resources/js/pages/admin/posts/form.svelte';
+            } elseif (isset($page['component']) && ! str_starts_with($page['component'], 'admin/') && ! str_starts_with($page['component'], 'dashboard/')) {
+                // Public pages (blog, notes, portfolio…): hydration is deferred, so a page chunk's own CSS
+                // (content.scss, scoped <style>) must be linked in <head> or the SSR HTML flashes unstyled.
+                $pageEntry = "resources/js/pages/{$page['component']}.svelte";
+
+                if (is_file(base_path($pageEntry))) {
+                    $entries[] = $pageEntry;
+                }
             }
         @endphp
         @vite($entries)

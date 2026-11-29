@@ -35,6 +35,7 @@
 @if ($seo['bingVerification'])
     <meta name="msvalidate.01" content="{{ $seo['bingVerification'] }}">
 @endif
+<link rel="alternate" type="application/rss+xml" title="{{ $seo['siteName'] }}" href="{{ route('blog.feed') }}">
 <link rel="canonical" href="{{ $seo['canonical'] }}">
 @forelse ($seo['hreflangs'] as $hreflang => $href)
     <link rel="alternate" hreflang="{{ $hreflang }}" href="{{ $href }}">

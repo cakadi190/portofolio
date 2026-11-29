@@ -75,9 +75,18 @@ class BlogController extends Controller
             'modified_time' => $post->updated_at?->toAtomString(),
             'section' => $post->categories->first()?->name,
             'tags' => $post->tags->pluck('name')->all(),
+            'breadcrumbs' => [
+                ['name' => __('seo.pages.blog.index.title'), 'url' => route('blog.index')],
+                ['name' => $post->title, 'url' => route('blog.show', $post)],
+            ],
             'json_ld' => [[
                 '@context' => 'https://schema.org',
                 '@type' => 'BlogPosting',
+                '@id' => route('blog.show', $post).'#article',
+                'url' => route('blog.show', $post),
+                'isPartOf' => ['@type' => 'Blog', 'name' => __('seo.pages.blog.index.title'), 'url' => route('blog.index')],
+                'wordCount' => str_word_count(strip_tags($post->content)),
+                ...($post->categories->first() ? ['articleSection' => $post->categories->first()->name] : []),
                 'headline' => $post->title,
                 'description' => $post->excerpt ?: Str::limit(strip_tags($post->content), 200),
                 'image' => $coverImage ? [url($coverImage)] : [url(config('seo.image'))],
