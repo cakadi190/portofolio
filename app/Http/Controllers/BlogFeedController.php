@@ -30,13 +30,15 @@ class BlogFeedController extends Controller
                 'published' => $post->published_at,
             ]);
 
-        return response()
-            ->view('misc.feed', [
-                'title' => config('app.name'),
-                'description' => (string) $settings->get('seo_description', __('seo.description')),
-                'posts' => $posts,
-                'updated' => $posts->first()['published'] ?? now(),
-            ])
+        $xml = view('misc.feed', [
+            'title' => config('app.name'),
+            'description' => (string) $settings->get('seo_description', __('seo.description')),
+            'posts' => $posts,
+            'updated' => $posts->first()['published'] ?? now(),
+        ])->render();
+
+        // The declaration is split so no literal open tag exists in source (breaks under short_open_tag).
+        return response('<'.'?xml version="1.0" encoding="UTF-8"?'.">\n".$xml)
             ->header('Content-Type', 'application/rss+xml; charset=UTF-8');
     }
 }

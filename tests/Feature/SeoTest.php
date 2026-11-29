@@ -305,6 +305,7 @@ test('the blog feed lists published posts only as RSS', function () {
     $this->get(route('blog.feed'))
         ->assertOk()
         ->assertHeader('Content-Type', 'application/rss+xml; charset=UTF-8')
+        ->assertSee('<?xml version="1.0" encoding="UTF-8"?>', escape: false)
         ->assertSee('<rss version="2.0"', escape: false)
         ->assertSee('Artikel Terbit')
         ->assertSee(route('blog.show', $published), escape: false)
