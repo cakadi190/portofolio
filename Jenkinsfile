@@ -40,7 +40,6 @@ String sshOptsSnippet() {
 void deployImage() {
   withCredentials([
     file(credentialsId: env.ENV_FILE_CRED_ID, variable: 'ENV_FILE'),
-    file(credentialsId: env.REDIS_ENV_CRED_ID, variable: 'REDIS_SOURCE_ENV'),
     sshUserPrivateKey(credentialsId: env.DEPLOY_SSH_CRED_ID, keyFileVariable: 'SSH_KEY')
   ]) {
     sh """#!/usr/bin/env bash
@@ -69,18 +68,7 @@ void deployImage() {
       ssh "\${SSH_OPTS[@]}" ${DEPLOY_HOST} "mkdir -p '${DEPLOY_PATH}'"
 
       scp_retry ${IMAGE_ARCHIVE} ${DEPLOY_HOST}:${DEPLOY_PATH}/${IMAGE_ARCHIVE}
-      # REDIS_USERNAME/REDIS_PASSWORD come from the shared Redis on the deploy host,
-      # whose credentials live in REDIS_ENV_CRED_ID; they replace any stale values in ENV_FILE.
-      merged_env="\$(mktemp)"
-      trap 'rm -f "\$merged_env"' EXIT
-      grep -vE '^(REDIS_USERNAME|REDIS_PASSWORD)=' "\$ENV_FILE" > "\$merged_env" || true
-      redis_lines="\$(grep -E '^(REDIS_USERNAME|REDIS_PASSWORD)=' "\$REDIS_SOURCE_ENV" || true)"
-      if ! printf '%s\\n' "\$redis_lines" | grep -q '^REDIS_PASSWORD='; then
-        echo "REDIS_PASSWORD not found in ${env.REDIS_ENV_CRED_ID}" >&2
-        exit 1
-      fi
-      printf '\\n%s\\n' "\$redis_lines" >> "\$merged_env"
-      scp_retry "\$merged_env" ${DEPLOY_HOST}:${DEPLOY_PATH}/.env
+      scp_retry "\$ENV_FILE" ${DEPLOY_HOST}:${DEPLOY_PATH}/.env
       scp_retry docker-compose.prod.yml ${DEPLOY_HOST}:${DEPLOY_PATH}/docker-compose.prod.yml
       scp_retry scripts/deploy-bluegreen.sh ${DEPLOY_HOST}:${DEPLOY_PATH}/deploy-bluegreen.sh
       scp_retry deploy/nginx/cakadi.web.id.conf ${DEPLOY_HOST}:${DEPLOY_PATH}/cakadi.web.id.conf.reference
@@ -236,8 +224,6 @@ pipeline {
     DEPLOY_SSH_CRED_ID = 'catatancakadi-deploy-ssh'
     // Kredensial file .env produksi (Jenkins: "Secret file")
     ENV_FILE_CRED_ID = 'catatancakadi-env'
-    // Secret file milik Sirep; hanya REDIS_USERNAME/REDIS_PASSWORD yang dipakai
-    REDIS_ENV_CRED_ID = 'sirep-env'
     // Port SSH server tujuan (dipakai ssh dan scp lewat -o Port=)
     DEPLOY_SSH_PORT = '22026'
     // Server tujuan — sundakelapa (satu VPS dengan aplikasi lain)
