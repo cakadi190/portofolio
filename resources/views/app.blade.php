@@ -77,7 +77,10 @@
         --}}
         <link rel="preload" as="image" href="{{ Vite::asset('resources/images/brands/logo-white.svg') }}" type="image/svg+xml">
         <link rel="preload" as="image" href="{{ Vite::asset('resources/images/brands/logo-color.svg') }}" type="image/svg+xml">
-        <link rel="preload" as="image" href="{{ Vite::asset('resources/images/brands/icon-white.svg') }}" type="image/svg+xml">
+        {{-- Icon logo only renders in the admin/auth layouts; preloading it on public pages is wasted and triggers a console warning. --}}
+        @if (request()->routeIs('admin.*', 'dashboard', 'login', 'register', 'password.*', 'verification.*', 'two-factor.*'))
+            <link rel="preload" as="image" href="{{ Vite::asset('resources/images/brands/icon-white.svg') }}" type="image/svg+xml">
+        @endif
         <style>
             .no-transitions *, .no-transitions *::before, .no-transitions *::after { transition: none !important; }
             .modal:not(.show),
