@@ -17,7 +17,6 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 use Sentry\Laravel\Integration;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -82,19 +81,6 @@ return Application::configure(basePath: dirname(__DIR__))
                 return $response;
             }
 
-            $props = app(ErrorPageService::class)->propsFor($status);
-
-            if ($props === null) {
-                return $response;
-            }
-
-            // A 404 matches no route, so the `web` middleware group never ran: share the
-            // translations, locales and layout props by running the Inertia middleware here.
-            return app(HandleInertiaRequests::class)->handle(
-                $request,
-                fn (Request $request) => Inertia::render('error', $props)
-                    ->toResponse($request)
-                    ->setStatusCode($status),
-            );
+            return app(ErrorPageService::class)->render($request, $response) ?? $response;
         });
     })->create();

@@ -9,6 +9,12 @@ import { obscureMath } from './vite-obscure-math.ts';
 import { purgeUnusedCss } from './vite-purge-css.ts';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
+/**
+ * Public host of the dev server, reverse-proxied over HTTPS (Caddy) so pages served
+ * from https://cakadi.local.id never load assets from a plain-http IP (mixed content).
+ */
+const devHost = process.env.VITE_DEV_HOST || 'vite.cakadi.local.id';
+
 const isVitest = Boolean(process.env.VITEST);
 
 const isSsrBuild = process.argv.includes('--ssr');
@@ -164,8 +170,13 @@ export default defineConfig({
     },
   },
   server: {
-    port: 5175,
+    host: '0.0.0.0',
+    port: 5002,
     strictPort: true,
+    cors: true,
+    allowedHosts: [devHost],
+    origin: `https://${devHost}`,
+    hmr: { host: devHost, protocol: 'wss', clientPort: 443 },
     watch: {
       ignored: [
         '**/.agents/**',

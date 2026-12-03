@@ -84,7 +84,7 @@ Middleware `MinifyHtmlResponse` (grup `web`) memadatkan spasi dan menghapus kome
 
 ## Halaman error
 
-Respons error 400/401/403/404/405/419/429/500/503 pada request web (non-JSON) dirender sebagai halaman Inertia `resources/js/pages/error.svelte` lewat `$exceptions->respond()` di `bootstrap/app.php`. Judul, teks, dan ilustrasi (`public/images/errors/*.svg`, diambil dari proyek Nuxt) dipetakan di `App\Services\ErrorPageService`. Saat `APP_DEBUG=true`, error 500 tetap memakai halaman debug Laravel.
+Respons error 400/401/403/404/405/419/429/500/502/503/504 pada request web (non-JSON) dirender sebagai halaman Inertia `resources/js/pages/error.svelte` lewat `$exceptions->respond()` di `bootstrap/app.php`, yang mendelegasikan ke `App\Services\ErrorPageService::render()`. Service itu memetakan ikon Lucide, aksi pemulihan kontekstual (beranda/kembali/masuk/coba lagi), dan teks dari `lang/{id,en}/errors.php` (gaya Cak Adi di `id`, playful English di `en`). Aksi "coba lagi" (reload) hanya ditawarkan untuk request GET/HEAD agar request non-idempotent tidak terulang; `Retry-After` dipertahankan (429 menampilkan hitung mundur). Respons membawa `X-Robots-Tag: noindex, nofollow` dan `Cache-Control: no-store`. Bila stack Inertia gagal (database/cache/sesi mati), dirender `resources/views/errors/standalone.blade.php` tanpa dependensi. Request JSON tetap menerima JSON. Saat `APP_DEBUG=true`, error 5xx tetap memakai halaman debug Laravel.
 
 ## Notifikasi (toast)
 
