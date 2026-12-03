@@ -3,6 +3,7 @@ import { createInertiaApp, router } from '@inertiajs/svelte';
 import AdminLayout from '@/layouts/admin-layout.svelte';
 import AppLayout from '@/layouts/app-layout.svelte';
 import AuthLayout from '@/layouts/auth-layout.svelte';
+import ErrorLayout from '@/layouts/error-layout.svelte';
 import ResumeLayout from '@/layouts/resume-layout.svelte';
 import { initializeAnalytics } from '@/lib/analytics';
 import { initDropdownAnimation } from '@/lib/dropdown-animation';
@@ -22,6 +23,8 @@ void createInertiaApp({
   title: (title) => (title ? `${title} • ${appName}` : appName),
   layout: (name) => {
     switch (true) {
+      case name === 'error':
+        return ErrorLayout;
       case name.startsWith('auth/'):
         return AuthLayout;
       case name.startsWith('resume/') || name === 'certification/show':
