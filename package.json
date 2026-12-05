@@ -15,11 +15,11 @@
     "format:svelte": "prettier --write \"resources/js/**/**/*.svelte\""
   },
   "dependencies": {
-    "@iconify/svelte": "^5.2.4",
+    "@iconify/svelte": "^5.2.5",
     "@inertiajs/svelte": "^3.11.0",
     "@inertiajs/vite": "^3.11.0",
     "@laravel/passkeys": "^0.4.1",
-    "@lucide/svelte": "^1.87.0",
+    "@lucide/svelte": "^1.88.0",
     "@popperjs/core": "^2.11.8",
     "@sentry/svelte": "^11.23.0",
     "@svelte-plugins/datepicker": "^1.0.11",
@@ -45,7 +45,7 @@
     "pdfjs-dist": "^6.5.438",
     "perfect-scrollbar": "^1.5.6",
     "simplebar": "^6.3.3",
-    "svelte": "^5.60.0",
+    "svelte": "^5.60.2",
     "svelte-french-toast": "^1.2.0",
     "svelte-select": "^6.0.0",
     "svelte-sonner": "^1.2.3",
